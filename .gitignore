@@ -1,6 +1,5 @@
 .bundle
-*.jar
-openapi/gen
-openapi/tmp
 pkg
 vendor
+*.gem
+.DS_Store

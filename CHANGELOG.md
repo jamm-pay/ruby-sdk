@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-23
+
+`2.8.1` was never published to RubyGems, so upgrading from `2.8.0` also brings in the changes listed under it below.
+
+### Fixed
+
+- The OAuth2 access token is now reused until 30 seconds before it expires, across threads in the same process. Previously every API call requested a new one. Changing the client ID, client secret or OAuth URL requests a new token.
+
+## [2.8.1] - 2026-12-02
+
+### Added
+
+- `Api::ErrorType::DASHBOARD_PASSKEY_RECENTLY_RECOVERED`, so the generated enum recognises the API's newest error type.
+
+### Changed
+
+- The gem now packages only `lib/`, `CHANGELOG.md`, `LICENSE` and `README.md`. Development files (`Gemfile`, `Gemfile.lock`, `Rakefile`, `.rubocop.yml`, `.gitignore`, `jamm.gemspec`) are no longer in the gem; they stay in the GitHub repository. Nothing changes for code that requires `jamm`.
+
 ## [2.8.0] - 2026-11-19
 
 ### Added

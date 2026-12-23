@@ -142,12 +142,22 @@ module Jamm
       match && match[1]
     end
 
+    # Proto numbers for charge status; OpenAPI models expose enum names only.
+    WIRE_NUMBERS = { 'Api::ChargeMessageStatus' => [0, 1, 2, 3, 4, 5, 6] }.freeze
+
     # Map a numeric enum wire value onto its string enum constant. A value that
     # is already a string (REST-style) passes through untouched.
     def self.resolve_enum(enum, value)
       return value unless value.is_a?(Integer)
 
       vars = enum.all_vars
+      numbers = WIRE_NUMBERS[enum.name]
+      if numbers
+        raise ArgumentError, "#{enum.name}: #{numbers.length} wire numbers for #{vars.length} values" unless numbers.length == vars.length
+
+        return numbers.zip(vars).to_h.fetch(value, vars[0])
+      end
+
       # Guard the bounds explicitly: Ruby maps negative indices from the end of
       # the array, so any unexpected wire value must fall back to the *_UNSPECIFIED
       # member (index 0) rather than silently selecting the wrong constant.
@@ -201,10 +211,10 @@ module Jamm
     # Verify the HMAC signature over the exact received bytes and parse, in one step.
     #
     # This is the recommended entry point. The backend signs the raw +content+ bytes it
-    # transmits, produced by Go's JSON encoder which HTML-escapes & < > as & <
-    # >. Re-serializing the parsed content (as +verify+ does via JSON.dump) un-escapes
-    # those characters, so its digest no longer matches. This slices the raw +content+
-    # substring out of +raw_body+ verbatim and HMACs that.
+    # transmits. On API version 2026-08-26 they escape & < > as \u0026 \u003c \u003e;
+    # later versions may send them unescaped. Re-serializing the parsed content (as +verify+
+    # does via JSON.dump) need not reproduce those bytes, so its digest may not match.
+    # This slices the raw +content+ substring out of +raw_body+ verbatim and HMACs that.
     def self.verify_and_parse(raw_body)
       raise ArgumentError, 'raw_body cannot be nil or empty' if raw_body.nil? || raw_body.empty?
 

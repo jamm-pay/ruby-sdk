@@ -23,7 +23,7 @@ module Api
     # URL to the bank logo in medium size. Fallback to default placeholder if bank logo is not available. The image format is web/iOS/Android compatible.
     attr_accessor :logo_url_medium
 
-    # Contains URL to the terms of service of the bank.  See Figma for more information: https://www.figma.com/design/7cabcqjzvKl9IwzvJCuQEW/Jamm-%CE%B2-UI-design?node-id=174-10898&t=oyEUrdVtFOMV9xut-4
+    # Contains URL to the terms of service of the bank.
     attr_accessor :terms_url
 
     # Attribute mapping from ruby-style variable name to JSON key.

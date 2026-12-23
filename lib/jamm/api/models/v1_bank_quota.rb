@@ -14,22 +14,29 @@ require 'date'
 require 'time'
 
 module Api
-  # See Google Spreadsheet for more information: https://docs.google.com/spreadsheets/d/1sxklqXzTGt-E7FgXB801d12Az8pbpZgs/edit?gid=1684227518#gid=1684227518
   class BankQuota
+    # Maximum amount of money that can be transferred in a single transaction, when customer has completed KYC.
     attr_accessor :offline_purchase_limit_per_charge_with_kyc
 
+    # Maximum amount of money that can be transferred in a single transaction, when customer has not completed KYC.
     attr_accessor :offline_purchase_limit_per_charge_without_kyc
 
+    # Maximum amount of money that can be transferred in a single day, when customer has completed KYC.
     attr_accessor :offline_purchase_limit_per_day_with_kyc
 
+    # Maximum amount of money that can be transferred in a single day, when customer has not completed KYC.
     attr_accessor :offline_purchase_limit_per_day_without_kyc
 
+    # Maximum amount of money that can be transferred in a subscription transaction, when customer has completed KYC.
     attr_accessor :subscription_purchase_limit_per_charge_with_kyc
 
+    # Maximum amount of money that can be transferred in a subscription transaction, when customer has not completed KYC.
     attr_accessor :subscription_purchase_limit_per_charge_without_kyc
 
+    # Maximum amount of money that can be transferred in a single day in subscription transactions, when customer has completed KYC.
     attr_accessor :subscription_purchase_limit_per_day_with_kyc
 
+    # Maximum amount of money that can be transferred in a single day in subscription transactions, when customer has not completed KYC.
     attr_accessor :subscription_purchase_limit_per_day_without_kyc
 
     # Attribute mapping from ruby-style variable name to JSON key.

@@ -7,6 +7,13 @@ require 'jamm/errors'
 
 module Jamm
   module OAuth
+    EXPIRY_BUFFER = 30
+    DEFAULT_LIFETIME = 300
+    private_constant :EXPIRY_BUFFER, :DEFAULT_LIFETIME
+
+    @cache = nil
+    @cache_lock = Mutex.new
+
     def self.token
       if Jamm.client_id.nil? || Jamm.client_secret.nil?
         raise OAuthError, 'No client_id or client_secret is set. ' \
@@ -14,11 +21,33 @@ module Jamm
          'Jamm.client_id=<your client id> and Jamm=<your client secret>'
       end
 
-      fetch_oauth_token(Jamm.client_id, Jamm.client_secret)
+      owner = current_owner
+      cached = @cache_lock.synchronize { @cache }
+      return cached[:token].dup if cached && cached[:owner] == owner && Time.now < cached[:renew_at]
+
+      requested_at = Time.now
+      response = request_oauth_token(*owner)
+      token = parse_oauth_response(response)
+      renew_at = requested_at + reusable_seconds(JSON.parse(response.body)['expires_in'])
+      @cache_lock.synchronize do
+        # A request that outlived a reconfigure must not replace the new client's token.
+        @cache = { owner: owner, token: token.dup, renew_at: renew_at } if owner == current_owner
+      end
+
+      token
     end
 
+    # Copies, so that editing a configured string in place does not also edit the cache key.
+    def self.current_owner
+      [Jamm.client_id, Jamm.client_secret, Jamm.oauth_base].map(&:dup)
+    end
+    private_class_method :current_owner
+
     def self.fetch_oauth_token(client_id, client_secret)
-      oauth_base = Jamm.oauth_base
+      parse_oauth_response(request_oauth_token(client_id, client_secret, Jamm.oauth_base))
+    end
+
+    def self.request_oauth_token(client_id, client_secret, oauth_base)
       oauth_endpoint = "#{oauth_base}/oauth2/token"
       read_timeout = Jamm.read_timeout
       open_timeout = Jamm.open_timeout
@@ -32,8 +61,8 @@ module Jamm
         client_id: client_id
       }
       begin
-        response = Jamm.execute_request(method: :post, url: oauth_endpoint, payload: payload, headers: headers,
-                                        read_timeout: read_timeout, open_timeout: open_timeout)
+        Jamm.execute_request(method: :post, url: oauth_endpoint, payload: payload, headers: headers,
+                             read_timeout: read_timeout, open_timeout: open_timeout)
       rescue SocketError
         raise OAuthError, 'An unexpected error happens while communicating to OAuth server. Check your network setting'
       rescue RestClient::RequestTimeout
@@ -43,9 +72,16 @@ module Jamm
       rescue RestClient::Exception => e
         raise OAuthError, "An unexpected error happens while communicating to OAuth server. #{e}"
       end
-
-      parse_oauth_response(response)
     end
+    private_class_method :request_oauth_token
+
+    def self.reusable_seconds(expires_in)
+      lifetime = Integer(expires_in, exception: false)
+      lifetime = DEFAULT_LIFETIME unless lifetime&.positive?
+
+      lifetime - [EXPIRY_BUFFER, lifetime / 2.0].min
+    end
+    private_class_method :reusable_seconds
 
     def self.parse_oauth_response(response)
       begin

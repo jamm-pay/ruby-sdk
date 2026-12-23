@@ -19,20 +19,11 @@ Gem::Specification.new do |s|
   s.add_dependency('rest-client', '~> 2.0')
   s.add_dependency('typhoeus', '~> 1.0', '>= 1.0.1')
 
-  s.files = `git ls-files`.split("\n").reject do |file|
-    file.start_with?(
-      'compatibility',
-      'examples',
-      'images',
-      'openapi',
-      'pkg',
-      'test',
-      'Makefile'
-    )
-  end
+  # An allowlist, so nothing but the library and its documents is ever packaged. It
+  # does not depend on git, because the gem is built from the packed public tree.
+  s.files = Dir['lib/**/*.rb'] + %w[CHANGELOG.md LICENSE README.md]
 
   s.test_files    = []
-  s.executables   = `git ls-files -- bin/*`.split("\n").map { |f| File.basename(f) }
   s.require_paths = ['lib']
 
   s.metadata = {
