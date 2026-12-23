@@ -46,7 +46,7 @@ module Api
     # True when registration is currently available.
     attr_accessor :registration_available
 
-    # True when bank is operating, false when its not. Core UI is expected to navigate user to out-of-service page when this flag is set to false.  See Figma for more information: https://www.figma.com/design/7cabcqjzvKl9IwzvJCuQEW/Jamm-%CE%B2-UI-design?node-id=304-11253&t=oyEUrdVtFOMV9xut-4
+    # True when bank is operating, false when it's not.
     attr_accessor :operating
 
     # Attribute mapping from ruby-style variable name to JSON key.
